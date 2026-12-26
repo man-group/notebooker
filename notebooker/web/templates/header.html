@@ -82,7 +82,17 @@
             {% for report, subreports in all_reports|dictsort() recursive %}
                 {% if subreports is none %}
                     <!-- At each leaf, create a link to run the report !-->
-                    <a class="item" href="/run_report/{{report}}">{{ report }}</a>
+                    {% set source_url = template_source_url(report) %}
+                    {% if source_url %}
+                        <div class="item">
+                            <a class="right floated" href="{{ source_url }}" aria-label="View source for {{ report }}">
+                                <i class="code icon" title="View source"></i>
+                            </a>
+                            <a href="/run_report/{{ report }}">{{ report }}</a>
+                        </div>
+                    {% else %}
+                        <a class="item" href="/run_report/{{report}}">{{ report }}</a>
+                    {% endif %}
                 {% else %}
                     <!-- Create a new dropdown list for this level !-->
                     <div class="ui inverted dropdown item">
@@ -94,7 +104,7 @@
                     </div>
                 {% endif %}
             {% endfor %}
-            <a class="item bottom" href="https://notebooker.readthedocs.io/en/latest/templates.html#creating-a-notebook-template">
+            <a class="item bottom" href="{{ template_source_url() or 'https://notebooker.readthedocs.io/en/latest/templates.html#creating-a-notebook-template' }}">
                 <i class="plus icon"></i>
                 <i>Add a new notebook</i>
             </a>

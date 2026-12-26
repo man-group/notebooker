@@ -24,6 +24,7 @@ from notebooker.web.routes.report_execution import run_report_bp
 from notebooker.web.routes.scheduling import scheduling_bp
 from notebooker.web.routes.serve_results import serve_results_bp
 from notebooker.web.routes.templates import templates_bp
+from notebooker.web.utils import template_source_url
 
 logger = logging.getLogger(__name__)
 all_report_refresher: Optional[threading.Thread] = None
@@ -66,6 +67,7 @@ def create_app(webapp_config=None):
     flask_app = Flask(__name__, template_folder=os.path.join(os.path.dirname(__file__), "templates"))
 
     flask_app.url_map.converters["date"] = DateConverter
+    flask_app.add_template_global(template_source_url)
     flask_app.register_blueprint(index_bp)
     if webapp_config and not webapp_config.READONLY_MODE:
         flask_app.register_blueprint(run_report_bp)
