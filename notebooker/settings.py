@@ -50,6 +50,8 @@ class BaseConfig:
 
 @dataclass
 class WebappConfig(BaseConfig):
+    # Browser URL of the directory containing the notebook templates.
+    GIT_REPO_BASE_URL: str = ""
     LOGGING_LEVEL: str = "INFO"  # The logging level of the application
     DEBUG: bool = False  # Whether to auto-reload files. Useful for development.
     PORT: int = 11828  # The application port.

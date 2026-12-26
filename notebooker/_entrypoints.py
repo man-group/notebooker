@@ -116,6 +116,7 @@ def base_notebooker(
 
 
 @base_notebooker.command()
+@click.option("--git-repo-base-url", default="", help="Browser URL for the notebook template directory in Git.")
 @click.option("--port", default=11828, help="The port upon which the webapp will be running.")
 @click.option("--logging-level", default="INFO", help="The logging level. Set to DEBUG for lots of extra info.")
 @click.option(
@@ -168,6 +169,7 @@ def base_notebooker(
 def start_webapp(
     config: BaseConfig,
     port,
+    git_repo_base_url,
     logging_level,
     debug,
     base_cache_dir,
@@ -179,6 +181,7 @@ def start_webapp(
 ):
     web_config = WebappConfig.copy_existing(config)
     web_config.PORT = port
+    web_config.GIT_REPO_BASE_URL = git_repo_base_url
     web_config.LOGGING_LEVEL = logging_level
     web_config.DEBUG = debug
     web_config.CACHE_DIR = base_cache_dir

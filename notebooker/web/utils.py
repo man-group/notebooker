@@ -2,6 +2,7 @@ import os
 from functools import reduce
 from logging import getLogger
 from typing import Dict, Optional, Union
+from urllib.parse import quote, urlsplit
 
 from flask import g, current_app
 from werkzeug.datastructures import ImmutableMultiDict
@@ -9,6 +10,7 @@ from werkzeug.datastructures import ImmutableMultiDict
 from notebooker.constants import python_template_dir
 from notebooker.serialization.mongo import MongoResultSerializer
 from notebooker.serialization.serialization import get_serializer_from_cls
+from notebooker.utils.conversion import _template
 from notebooker.utils.templates import _valid_dirname, _valid_filename, _gen_all_templates
 
 logger = getLogger(__name__)
@@ -27,6 +29,25 @@ def _params_from_request_args(request_args: ImmutableMultiDict) -> Dict:
 
 def _get_python_template_dir() -> str:
     return python_template_dir(current_app.config["PY_TEMPLATE_BASE_DIR"], current_app.config["PY_TEMPLATE_SUBDIR"])
+
+
+def template_source_url(report: str = "") -> str:
+    base = current_app.config.get("GIT_REPO_BASE_URL", "")
+    if not base:
+        return ""
+    try:
+        url = urlsplit(base)
+    except ValueError:
+        return ""
+    if url.scheme not in ("http", "https") or not url.netloc or url.query or url.fragment:
+        return ""
+    if not report:
+        return base
+    root = _get_python_template_dir()
+    if not root:
+        return ""
+    filename = os.path.relpath(_template(report, root), root).replace(os.sep, "/")
+    return f"{base.rstrip('/')}/{quote(filename)}"
 
 
 def get_all_possible_templates(warn_on_local=True):

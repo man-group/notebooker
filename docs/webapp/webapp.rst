@@ -32,6 +32,14 @@ Running a report
 | First, you should click "Execute a Notebook" which is at the top of every page within the Notebooker webapp.
   This brings up a sidebar which shows the available results. Click on one to go to the "run report" interface.
 
+To link the sidebar to your template repository, pass
+``--git-repo-base-url https://github.com/example/reports/blob/main/templates``
+to ``start-webapp`` or set ``WebappConfig.GIT_REPO_BASE_URL`` to that URL.
+Use the browser URL for the directory corresponding to your local template
+folder, including the branch and any template subdirectory. The sidebar
+links each template to its source and opens this directory from
+"Add a new notebook". Without a URL, the link opens the template guide.
+
 .. image:: /images/sidebar.png
    :width: 400
    :alt: Screenshot of Notebooker webapp sidebar

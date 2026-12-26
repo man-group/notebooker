@@ -1,3 +1,8 @@
+0.8.2rc1
+--------
+
+* Add optional Git source links to the notebook sidebar (#89).
+
 0.8.1 (2026-06-05)
 ------------------
 
