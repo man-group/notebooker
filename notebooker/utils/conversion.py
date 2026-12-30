@@ -23,7 +23,7 @@ def get_resources_dir(job_id):
 def ipython_to_html(
     ipynb_path: str, job_id: str, hide_code: bool = False, is_slideshow: bool = False
 ) -> (nbformat.NotebookNode, Dict[str, Any]):
-    with open(ipynb_path, "r") as nb_file:
+    with open(ipynb_path, "r", encoding="utf-8") as nb_file:
         nb = nbformat.reads(nb_file.read(), as_version=nbformat.v4.nbformat)
     c = Config()
     if is_slideshow:
@@ -163,7 +163,7 @@ def generate_ipynb_from_py(
     mkdir_p(os.path.dirname(output_template_path))
 
     try:
-        with open(output_template_path, "r") as f:
+        with open(output_template_path, "r", encoding="utf-8") as f:
             if f.read():
                 print("Loading ipynb from cached location: %s", output_template_path)
                 return output_template_path
