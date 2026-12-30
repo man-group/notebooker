@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+* bugfix: reports whose names differ only by case or by separators (e.g. `Cowsay` and `cowsay`) no longer overwrite each other on the front page; both are now listed. (#80)
+
 0.8.1 (2026-06-05)
 ------------------
 
