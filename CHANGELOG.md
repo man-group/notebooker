@@ -1,3 +1,8 @@
+0.8.2 (Unreleased)
+------------------
+
+* bugfix: Quote text parameters correctly when cloning a report or editing a schedule, so values containing quotes, backslashes or new lines are kept
+
 0.8.1 (2026-06-05)
 ------------------
 

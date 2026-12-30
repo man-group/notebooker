@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
+import json
+
 import pytest
 
 from notebooker import constants
 from notebooker.utils import web
 from notebooker.utils.web import json_to_python
+from notebooker.web.handle_overrides import handle_overrides
 
 
 @pytest.mark.parametrize(
@@ -81,3 +84,26 @@ def test_json_to_python(input_json, output_python):
         assert json_to_python(input_json) is None
     else:
         assert json_to_python(input_json) == output_python
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "it's",
+        'say "hi"',
+        'it\'s "both"',
+        "C:\\new\\table",
+        "two\nlines",
+        "caf\u00e9",
+        "",
+        None,
+        ["it's", 1.5],
+        {"a": None},
+    ],
+)
+def test_json_to_python_roundtrip(value):
+    """The parameters of a cloned report have to evaluate to the values of the original report."""
+    issues = []
+    python = json_to_python(json.dumps({"param": value}))
+    assert handle_overrides(python, issues) == {"param": value}
+    assert issues == []
