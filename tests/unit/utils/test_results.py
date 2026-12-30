@@ -1,3 +1,5 @@
+import datetime
+
 from mock import MagicMock, patch, sentinel
 
 import notebooker.utils.results as results
@@ -129,3 +131,45 @@ def test_get_latest_successful_job_results_all_params(_get_job_results):
     )
     assert len(all_results) == 1
     assert all_results[0] == sentinel.results
+
+
+def _report_stats(latest_run, count=1):
+    return {"count": count, "latest_run": latest_run, "scheduler_runs": 0}
+
+
+def test_get_count_and_latest_time_per_report_keeps_reports_differing_only_by_case():
+    now = datetime.datetime.now()
+    serializer = MagicMock()
+    serializer.get_count_and_latest_time_per_report.return_value = {
+        "Cowsay": _report_stats(now - datetime.timedelta(hours=2), count=3),
+        "cowsay": _report_stats(now - datetime.timedelta(hours=1), count=5),
+        "other_report": _report_stats(now),
+    }
+    output = results.get_count_and_latest_time_per_report(serializer, None)
+    by_name = {stats["report_name"]: stats for stats in output.values()}
+    assert set(by_name) == {"Cowsay", "cowsay", "other_report"}
+    assert len(output) == 3
+    assert by_name["Cowsay"]["count"] == 3
+    assert by_name["cowsay"]["count"] == 5
+
+
+def test_get_count_and_latest_time_per_report_keeps_folder_structure_when_disambiguating():
+    now = datetime.datetime.now()
+    serializer = MagicMock()
+    serializer.get_count_and_latest_time_per_report.return_value = {
+        "team/my_report": _report_stats(now - datetime.timedelta(hours=1)),
+        "team/my report": _report_stats(now),
+    }
+    output = results.get_count_and_latest_time_per_report(serializer, "team/")
+    assert len(output) == 2
+    assert sorted(stats["report_name"] for stats in output.values()) == ["team/my report", "team/my_report"]
+    # The display key keeps its folder structure, which the front page uses to place the card.
+    assert all(key.count("/") == 1 for key in output)
+
+
+def test_get_count_and_latest_time_per_report_titleises_unambiguous_names():
+    serializer = MagicMock()
+    serializer.get_count_and_latest_time_per_report.return_value = {"my_report": _report_stats(datetime.datetime.now())}
+    output = results.get_count_and_latest_time_per_report(serializer, None)
+    assert list(output) == ["My Report"]
+    assert output["My Report"]["report_name"] == "my_report"
