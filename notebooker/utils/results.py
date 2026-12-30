@@ -145,8 +145,25 @@ def get_count_and_latest_time_per_report(serializer: MongoResultSerializer, subf
     for report_name, metadata in sorted(reports.items(), key=lambda x: x[1]["latest_run"], reverse=True):
         metadata["report_name"] = report_name
         metadata["time_diff"] = babel.dates.format_timedelta(datetime.datetime.now() - metadata["latest_run"])
-        output[inflection.titleize(report_name)] = metadata
+        output[_unique_display_key(report_name, output)] = metadata
     return output
+
+
+def _unique_display_key(report_name: str, taken: Mapping[str, object]) -> str:
+    """
+    Titleising can map several distinct report names onto one display key (e.g. "Cowsay" and "cowsay"), and the
+    later report would then silently overwrite the earlier one. Fall back to the raw report name, and then to a
+    numbered raw name, so that every report is kept. The folder part of the name is never changed.
+    """
+    key = inflection.titleize(report_name)
+    if key not in taken:
+        return key
+    if report_name not in taken:
+        return report_name
+    suffix = 2
+    while f"{report_name} ({suffix})" in taken:
+        suffix += 1
+    return f"{report_name} ({suffix})"
 
 
 def get_latest_successful_job_results_all_params(
