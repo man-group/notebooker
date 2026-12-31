@@ -24,13 +24,15 @@ def test_ipython_to_html_reads_notebooks_as_utf8_whatever_the_locale(tmp_path):
     ipynb_path = str(tmp_path / "unicode.ipynb")
     nbformat.write(nb, ipynb_path)
 
-    script = textwrap.dedent("""
+    script = textwrap.dedent(
+        """
         import sys
         from notebooker.utils.conversion import ipython_to_html
 
         html, _ = ipython_to_html(sys.argv[1], "job_id")
         assert {text!a} in html, "markdown cell missing from the rendered html"
-        """).format(text=NON_ASCII_TEXT)
+        """
+    ).format(text=NON_ASCII_TEXT)
     env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", PYTHONIOENCODING="utf-8")
     result = subprocess.run([sys.executable, "-c", script, ipynb_path], env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
