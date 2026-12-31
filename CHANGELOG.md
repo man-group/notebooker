@@ -1,3 +1,8 @@
+0.8.2 (unreleased)
+------------------
+
+* bugfix: run `notebooker-cli` from the scripts directory of the running environment rather than a hardcoded `bin`, and read notebooks as UTF-8, so that reports can run on Windows (#174)
+
 0.8.1 (2026-06-05)
 ------------------
 

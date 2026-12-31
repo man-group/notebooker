@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import subprocess
+import sysconfig
 import traceback
 import uuid
 from typing import Any, AnyStr, Dict, List, Optional, Union
@@ -129,7 +130,7 @@ def _run_checks(
         prepare_only=prepare_only,
         cwd=working_dir,
     )
-    with open(ipynb_executed_path, "r") as f:
+    with open(ipynb_executed_path, "r", encoding="utf-8") as f:
         raw_executed_ipynb = f.read()
 
     logger.info("Saving output notebook as HTML from {}".format(ipynb_executed_path))
@@ -478,6 +479,11 @@ def _monitor_stderr(process, job_id, serializer_cls, serializer_args):
     return "".join(stderr)
 
 
+def _notebooker_cli_path() -> str:
+    """The notebooker-cli executable of the running environment ('bin' on POSIX, 'Scripts' on Windows)."""
+    return os.path.join(sysconfig.get_path("scripts"), "notebooker-cli")
+
+
 def run_report_in_subprocess(
     base_config,
     report_name,
@@ -539,7 +545,7 @@ def run_report_in_subprocess(
 
     command = (
         [
-            os.path.join(sys.exec_prefix, "bin", "notebooker-cli"),
+            _notebooker_cli_path(),
             "--output-base-dir",
             base_config.OUTPUT_DIR,
             "--template-base-dir",
