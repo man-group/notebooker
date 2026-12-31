@@ -34,5 +34,11 @@ def test_ipython_to_html_reads_notebooks_as_utf8_whatever_the_locale(tmp_path):
         """
     ).format(text=NON_ASCII_TEXT)
     env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", PYTHONIOENCODING="utf-8")
-    result = subprocess.run([sys.executable, "-c", script, ipynb_path], env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", script, ipynb_path],
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+    )
     assert result.returncode == 0, result.stderr
